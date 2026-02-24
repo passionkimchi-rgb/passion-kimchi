@@ -15,8 +15,8 @@ interface CartItem {
 
 // Demo cart items — in production these come from global state / URL params
 const DEMO_ITEMS: CartItem[] = [
-    { id: 1, name: "Traditional Napa Cabbage", price: 25000, quantity: 2, emoji: "🥬" },
-    { id: 6, name: "Premium Gift Set", price: 95000, quantity: 1, emoji: "🥗" },
+    { id: 1, name: "Traditional Napa Cabbage", price: 25, quantity: 2, emoji: "🥬" },
+    { id: 6, name: "Premium Gift Set", price: 95, quantity: 1, emoji: "🥗" },
 ];
 
 export default function CheckoutPage() {
@@ -30,7 +30,7 @@ export default function CheckoutPage() {
     });
 
     const subtotal = DEMO_ITEMS.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const shipping = subtotal >= 50000 ? 0 : 3000;
+    const shipping = subtotal >= 50 ? 0 : 5;
     const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
     const total = subtotal + shipping - discount;
 
@@ -62,7 +62,7 @@ export default function CheckoutPage() {
                     Continue Shopping
                 </Link>
                 <div style={{ fontSize: "1.4rem", fontWeight: 900, letterSpacing: "-1px" }}>
-                    KIMCHI<span style={{ color: "#FF4444" }}>.</span>
+                    PASSIONKIMCHI<span style={{ color: "#FF4444" }}>.</span>
                 </div>
                 <div style={{ width: 120 }} />
             </header>
@@ -148,7 +148,7 @@ export default function CheckoutPage() {
                                             <span style={{ fontWeight: 600 }}>Standard Delivery</span>
                                             <span style={{ color: "#666", fontSize: "0.85rem", display: "block" }}>3–5 business days</span>
                                         </span>
-                                        <span style={{ fontWeight: 700 }}>{shipping === 0 ? "FREE" : `₩${shipping.toLocaleString()}`}</span>
+                                        <span style={{ fontWeight: 700 }}>{shipping === 0 ? "FREE" : `$${shipping.toLocaleString()}`}</span>
                                     </label>
                                 </div>
                                 <ActionButton label="Continue to Payment" onClick={() => setStep("payment")} />
@@ -168,7 +168,7 @@ export default function CheckoutPage() {
                                 </div>
                                 <InputField label="Name on card" value="" onChange={() => { }} />
                                 <ActionButton
-                                    label={`Place Order · ₩${total.toLocaleString()}`}
+                                    label={`Place Order · $${total.toLocaleString()}`}
                                     onClick={() => alert("Order placed! (Connect your real Stripe key in .env.local to accept payments)")}
                                 />
                             </div>
@@ -209,7 +209,7 @@ export default function CheckoutPage() {
                                     <div style={{ flex: 1 }}>
                                         <p style={{ fontWeight: 600, fontSize: "0.9rem" }}>{item.name}</p>
                                     </div>
-                                    <p style={{ fontWeight: 600, fontSize: "0.9rem" }}>₩{(item.price * item.quantity).toLocaleString()}</p>
+                                    <p style={{ fontWeight: 600, fontSize: "0.9rem" }}>${(item.price * item.quantity).toLocaleString()}</p>
                                 </div>
                             ))}
                         </div>
@@ -242,12 +242,12 @@ export default function CheckoutPage() {
                         </div>
 
                         <div style={{ borderTop: "1px solid #DEDEDE", paddingTop: "1.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                            <SummaryRow label="Subtotal" value={`₩${subtotal.toLocaleString()}`} />
-                            {promoApplied && <SummaryRow label="Discount (10%)" value={`−₩${discount.toLocaleString()}`} color="green" />}
-                            <SummaryRow label="Delivery" value={shipping === 0 ? "FREE" : `₩${shipping.toLocaleString()}`} />
+                            <SummaryRow label="Subtotal" value={`$${subtotal.toLocaleString()}`} />
+                            {promoApplied && <SummaryRow label="Discount (10%)" value={`−$${discount.toLocaleString()}`} color="green" />}
+                            <SummaryRow label="Delivery" value={shipping === 0 ? "FREE" : `$${shipping.toLocaleString()}`} />
                             <div style={{ borderTop: "1px solid #DEDEDE", paddingTop: "1rem", marginTop: "0.5rem", display: "flex", justifyContent: "space-between" }}>
                                 <span style={{ fontWeight: 800, fontSize: "1.1rem" }}>Total</span>
-                                <span style={{ fontWeight: 800, fontSize: "1.1rem" }}>₩{total.toLocaleString()}</span>
+                                <span style={{ fontWeight: 800, fontSize: "1.1rem" }}>${total.toLocaleString()}</span>
                             </div>
                         </div>
 

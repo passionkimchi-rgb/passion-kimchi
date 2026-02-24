@@ -1,182 +1,39 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, Phone, Mail, MapPin, X, Trash2, CreditCard, ShoppingBag } from "lucide-react";
-import { loadStripe } from "@stripe/stripe-js";
-
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ShoppingCart, Phone, Mail } from "lucide-react";
+import { useCart } from "@/lib/use-cart";
 
 export default function Home() {
-  const [cart, setCart] = useState<any[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCheckoutLoading, setIsCheckoutLoading] = useState(false);
+  const { addToCart, itemCount } = useCart();
 
   const products = [
-    { id: 1, name: "Traditional Napa Cabbage", desc: "Our signature kimchi made with premium napa cabbage and traditional family recipe.", price: 25000, emoji: "🥬" },
-    { id: 2, name: "Radish Kimchi", desc: "Crunchy and refreshing cubed radish kimchi with perfect spice balance.", price: 22000, emoji: "🌶️" },
-    { id: 3, name: "Cucumber Kimchi", desc: "Light and crispy summer kimchi with fresh cucumber and aromatic spices.", price: 20000, emoji: "🥒" },
-    { id: 4, name: "White Kimchi", desc: "Mild and refreshing non-spicy kimchi with savory broth.", price: 28000, emoji: "🍃" },
-    { id: 5, name: "Green Onion Kimchi", desc: "Savory green onion kimchi with rich umami flavor.", price: 18000, emoji: "🌿" },
-    { id: 6, name: "Premium Gift Set", desc: "Curated selection of 5 kimchi varieties in elegant packaging.", price: 95000, emoji: "🥗" },
+    { id: 1, name: "Traditional Napa Cabbage", desc: "Our signature kimchi made with premium napa cabbage and traditional family recipe.", price: 25, emoji: "🥬" },
+    { id: 2, name: "Radish Kimchi", desc: "Crunchy and refreshing cubed radish kimchi with perfect spice balance.", price: 22, emoji: "🌶️" },
+    { id: 3, name: "Cucumber Kimchi", desc: "Light and crispy summer kimchi with fresh cucumber and aromatic spices.", price: 20, emoji: "🥒" },
+    { id: 4, name: "White Kimchi", desc: "Mild and refreshing non-spicy kimchi with savory broth.", price: 28, emoji: "🍃" },
+    { id: 5, name: "Green Onion Kimchi", desc: "Savory green onion kimchi with rich umami flavor.", price: 18, emoji: "🌿" },
+    { id: 6, name: "Premium Gift Set", desc: "Curated selection of 5 kimchi varieties in elegant packaging.", price: 95, emoji: "🥗" },
   ];
-
-  const addToCart = (product: any) => {
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...prev, { ...product, quantity: 1 }];
-    });
-    setIsCartOpen(true);
-  };
-
-  const removeFromCart = (id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const updateQuantity = (id: number, delta: number) => {
-    setCart((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item
-      )
-    );
-  };
-
-  const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  const handleCheckout = async () => {
-    setIsCheckoutLoading(true);
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cart.map(item => ({
-            name: item.name,
-            priceAmount: item.price,
-            quantity: item.quantity,
-            image: "https://passionkimchi.com/placeholder.jpg"
-          }))
-        }),
-      });
-
-      const session = await response.json();
-      const stripeObj = (await stripePromise) as any;
-      if (session.id && stripeObj) {
-        const { error } = await stripeObj.redirectToCheckout({ sessionId: session.id });
-        if (error) {
-          console.error(error);
-          alert(error.message);
-        }
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Checkout failed. Please try again.");
-    } finally {
-      setIsCheckoutLoading(false);
-    }
-  };
 
   return (
     <main>
       <header>
         <nav>
-          <div className="logo">KIMCHI<span>.</span></div>
+          <div className="logo">PASSIONKIMCHI<span>.</span></div>
           <ul className="nav-links">
             <li><a href="#home">Home</a></li>
             <li><a href="#products">Products</a></li>
             <li><a href="#story">Story</a></li>
             <li><a href="#contact">Order</a></li>
           </ul>
-          <button className="cart-trigger" onClick={() => setIsCartOpen(true)}>
+          <Link className="cart-trigger" href="/cart">
             <ShoppingCart size={24} />
-            {cart.length > 0 && <span className="cart-count">{cart.reduce((a, b) => a + b.quantity, 0)}</span>}
-          </button>
+            {itemCount > 0 && <span className="cart-count">{itemCount}</span>}
+          </Link>
         </nav>
       </header>
-
-      {/* Cart Drawer */}
-      <AnimatePresence>
-        {isCartOpen && (
-          <>
-            <motion.div
-              className="cart-overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsCartOpen(false)}
-            />
-            <motion.div
-              className="cart-drawer"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            >
-              <div className="cart-header">
-                <h3>Your Cart</h3>
-                <button onClick={() => setIsCartOpen(false)}><X size={24} /></button>
-              </div>
-
-              <div className="cart-items">
-                {cart.length === 0 ? (
-                  <div className="empty-cart">
-                    <ShoppingBag size={48} color="#ddd" />
-                    <p>Your cart is empty</p>
-                  </div>
-                ) : (
-                  cart.map((item) => (
-                    <div key={item.id} className="cart-item">
-                      <div className="item-info">
-                        <div className="item-emoji">{item.emoji}</div>
-                        <div>
-                          <h4>{item.name}</h4>
-                          <p>₩{item.price.toLocaleString()}</p>
-                        </div>
-                      </div>
-                      <div className="item-controls">
-                        <div className="quantity-controls">
-                          <button onClick={() => updateQuantity(item.id, -1)}>-</button>
-                          <span>{item.quantity}</span>
-                          <button onClick={() => updateQuantity(item.id, 1)}>+</button>
-                        </div>
-                        <button className="remove-btn" onClick={() => removeFromCart(item.id)}>
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {cart.length > 0 && (
-                <div className="cart-footer">
-                  <div className="cart-total">
-                    <span>Total</span>
-                    <span>₩{totalPrice.toLocaleString()}</span>
-                  </div>
-                  <button
-                    className="checkout-btn"
-                    onClick={handleCheckout}
-                    disabled={isCheckoutLoading}
-                  >
-                    {isCheckoutLoading ? "Processing..." : (
-                      <>
-                        <CreditCard size={20} />
-                        Checkout Now
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
 
       <section id="home" className="hero">
         <div className="hero-content">
@@ -249,7 +106,7 @@ export default function Home() {
                 <h3 className="product-name">{product.name}</h3>
                 <p className="product-description">{product.desc}</p>
                 <div className="product-footer">
-                  <span className="product-price">₩{product.price.toLocaleString()}</span>
+                  <span className="product-price">${product.price.toLocaleString()}</span>
                   <button className="add-to-cart" onClick={() => addToCart(product)}>Add to Cart</button>
                 </div>
               </div>
@@ -307,11 +164,14 @@ export default function Home() {
 
       <style jsx>{`
         .cart-trigger {
+          display: inline-flex;
+          align-items: center;
           background: none;
           border: none;
           cursor: pointer;
           position: relative;
           color: var(--primary);
+          text-decoration: none;
         }
         .cart-count {
           position: absolute;
@@ -324,117 +184,6 @@ export default function Home() {
           padding: 2px 6px;
           border-radius: 10px;
         }
-        .cart-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(0,0,0,0.5);
-          z-index: 2000;
-          backdrop-filter: blur(4px);
-        }
-        .cart-drawer {
-          position: fixed;
-          top: 0;
-          right: 0;
-          bottom: 0;
-          width: 400px;
-          background: white;
-          z-index: 2001;
-          padding: 2rem;
-          display: flex;
-          flex-direction: column;
-        }
-        @media (max-width: 480px) {
-          .cart-drawer { width: 100%; }
-        }
-        .cart-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 2rem;
-        }
-        .cart-items {
-          flex: 1;
-          overflow-y: auto;
-        }
-        .empty-cart {
-          text-align: center;
-          padding-top: 4rem;
-          color: #999;
-        }
-        .cart-item {
-          display: flex;
-          flex-direction: column;
-          gap: 1rem;
-          padding: 1.5rem 0;
-          border-bottom: 1px solid #eee;
-        }
-        .item-info {
-          display: flex;
-          gap: 1rem;
-          align-items: center;
-        }
-        .item-emoji {
-          font-size: 2rem;
-          background: var(--bg-light);
-          padding: 1rem;
-          border-radius: 8px;
-        }
-        .item-controls {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .quantity-controls {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          border: 1px solid #eee;
-          padding: 4px 12px;
-        }
-        .quantity-controls button {
-          background: none;
-          border: none;
-          cursor: pointer;
-          font-size: 1.2rem;
-        }
-        .remove-btn {
-          color: #999;
-          background: none;
-          border: none;
-          cursor: pointer;
-        }
-        .remove-btn:hover { color: var(--accent); }
-        .cart-footer {
-          padding-top: 2rem;
-          border-top: 2px solid #eee;
-        }
-        .cart-total {
-          display: flex;
-          justify-content: space-between;
-          font-size: 1.4rem;
-          font-weight: 800;
-          margin-bottom: 2rem;
-        }
-        .checkout-btn {
-          width: 100%;
-          background: var(--primary);
-          color: white;
-          padding: 1.2rem;
-          border: none;
-          font-weight: 700;
-          font-size: 1.1rem;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          transition: all 0.3s;
-        }
-        .checkout-btn:hover { background: var(--accent); }
-        .checkout-btn:disabled { opacity: 0.5; cursor: not-allowed; }
       `}</style>
     </main>
   );

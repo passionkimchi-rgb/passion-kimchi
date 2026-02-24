@@ -9,12 +9,12 @@ export async function POST(req: Request) {
             payment_method_types: ["card"],
             line_items: items.map((item: any) => ({
                 price_data: {
-                    currency: "krw",
+                    currency: "usd",
                     product_data: {
                         name: item.name,
                         images: [item.image],
                     },
-                    unit_amount: item.priceAmount,
+                    unit_amount: item.priceAmount * 100,
                 },
                 quantity: item.quantity,
             })),
